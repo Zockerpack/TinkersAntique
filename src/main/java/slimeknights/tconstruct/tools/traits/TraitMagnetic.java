@@ -40,6 +40,17 @@ public class TraitMagnetic extends AbstractTraitLeveled {
     Magnetic.apply(player, 30, data.level);
   }
 
+  /**
+   * Applies the magnetic effect if the tool has the magnetic modifier.
+   * Used for actions that bypass the trait callbacks, e.g. harvesting crops with the kama/scythe.
+   */
+  public static void applyFromTool(ItemStack tool, EntityLivingBase player) {
+    ModifierNBT data = new ModifierNBT(TinkerUtil.getModifierTag(tool, "magnetic"));
+    if(data.level > 0) {
+      Magnetic.apply(player, 30, data.level);
+    }
+  }
+
   private static class MagneticPotion extends TinkerPotion {
 
     public MagneticPotion() {

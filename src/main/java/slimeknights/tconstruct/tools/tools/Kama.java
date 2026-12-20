@@ -43,6 +43,7 @@ import slimeknights.tconstruct.library.tools.AoeToolCore;
 import slimeknights.tconstruct.library.tools.ToolNBT;
 import slimeknights.tconstruct.library.utils.ToolHelper;
 import slimeknights.tconstruct.tools.TinkerTools;
+import slimeknights.tconstruct.tools.traits.TraitMagnetic;
 
 public class Kama extends AoeToolCore {
 
@@ -131,6 +132,10 @@ public class Kama extends AoeToolCore {
     harvestedSomething |= harvestCrop(itemStackIn, worldIn, playerIn, origin, fortune);
 
     if(harvestedSomething) {
+      // harvesting bypasses the trait callbacks, so trigger magnetic manually to pull in the drops
+      if(!worldIn.isRemote) {
+        TraitMagnetic.applyFromTool(itemStackIn, playerIn);
+      }
       playerIn.getEntityWorld().playSound(null, playerIn.posX, playerIn.posY, playerIn.posZ, SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, playerIn.getSoundCategory(), 1.0F, 1.0F);
       swingTool(playerIn, hand);
       return ActionResult.newResult(EnumActionResult.SUCCESS, itemStackIn);
