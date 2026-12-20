@@ -231,6 +231,15 @@ public class Kama extends AoeToolCore {
       }
     }
 
+    // no seed dropped? fall back to a matching seed from the player's inventory
+    ItemStack inventorySeed = ItemStack.EMPTY;
+    if(seed == null) {
+      inventorySeed = findSeedInInventory(player, state.getBlock().getItem(world, pos, state));
+      if(!inventorySeed.isEmpty()) {
+        seed = (IPlantable) inventorySeed.getItem();
+      }
+    }
+
     // if we have a valid seed, try to plant the crop
     boolean replanted = false;
     if(seed != null) {
@@ -244,6 +253,11 @@ public class Kama extends AoeToolCore {
         if(crop != state) {
           world.setBlockState(pos, seed.getPlant(world, pos));
           ToolHelper.damageTool(stack, 1, player);
+        }
+
+        // consume the seed taken from the inventory
+        if(!inventorySeed.isEmpty() && !player.capabilities.isCreativeMode) {
+          inventorySeed.shrink(1);
         }
 
         // drop the remainder of the items
@@ -260,6 +274,22 @@ public class Kama extends AoeToolCore {
     if(!replanted) {
       breakExtraBlock(stack, player.getEntityWorld(), player, pos, pos);
     }
+  }
+
+  /** Finds a stack in the player's inventory matching the crop's seed, or EMPTY if there is none */
+  private static ItemStack findSeedInInventory(EntityPlayer player, ItemStack wanted) {
+    if(wanted.isEmpty() || !(wanted.getItem() instanceof IPlantable)) {
+      return ItemStack.EMPTY;
+    }
+
+    for(int i = 0; i < player.inventory.getSizeInventory(); i++) {
+      ItemStack invStack = player.inventory.getStackInSlot(i);
+      if(!invStack.isEmpty() && invStack.isItemEqual(wanted)) {
+        return invStack;
+      }
+    }
+
+    return ItemStack.EMPTY;
   }
 
   public boolean shearEntity(ItemStack stack, World world, EntityPlayer player, Entity entity, int fortune) {
